@@ -5,7 +5,7 @@
 Moodle admin tool that suspends accounts nobody has used for a set number of days. A scheduled task runs once a day. Suspended users keep all their data and an administrator can reactivate them at any time.
 
 - Requires Moodle 5.0 or later (PHP 8.2+). CI covers Moodle 5.0 to 5.3 on PostgreSQL and MariaDB.
-- Maturity: alpha (0.1)
+- Maturity: stable (1.0)
 - Ships disabled, with dry run switched on
 
 ## Installation
