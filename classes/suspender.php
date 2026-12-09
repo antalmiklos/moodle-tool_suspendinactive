@@ -90,8 +90,12 @@ class suspender {
                 ['now' => $now] + $inparams
             );
             // Confirm which rows this run changed, so events are only fired for those.
-            $changed = $DB->get_fieldset_select('user', 'id', "suspended = 1 AND timemodified = :now AND id $insql",
-                ['now' => $now] + $inparams);
+            $changed = $DB->get_fieldset_select(
+                'user',
+                'id',
+                "suspended = 1 AND timemodified = :now AND id $insql",
+                ['now' => $now] + $inparams
+            );
             $suspended = array_merge($suspended, $changed);
         }
 
@@ -120,8 +124,12 @@ class suspender {
         $limit = (int) ($this->config->batchsize ?? 0);
         $maxpercent = (int) ($this->config->maxpercent ?? 0);
         if ($days < self::MIN_DAYS || $limit < 0 || $maxpercent < 0 || $maxpercent > 100) {
-            throw new moodle_exception('error:invalidconfig', 'tool_suspendinactive', '',
-                (object) ['days' => $days, 'batch' => $limit, 'percent' => $maxpercent]);
+            throw new moodle_exception(
+                'error:invalidconfig',
+                'tool_suspendinactive',
+                '',
+                (object) ['days' => $days, 'batch' => $limit, 'percent' => $maxpercent]
+            );
         }
         return [$days, $limit, $maxpercent];
     }

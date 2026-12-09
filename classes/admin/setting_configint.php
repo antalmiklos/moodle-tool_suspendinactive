@@ -13,6 +13,7 @@
 //
 // You should have received a copy of the GNU General Public License
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
 namespace tool_suspendinactive\admin;
 
 /**
@@ -39,8 +40,14 @@ class setting_configint extends \admin_setting_configtext {
      * @param int $min Lowest accepted value.
      * @param int|null $max Highest accepted value.
      */
-    public function __construct(string $name, string $visiblename, string $description, int $defaultsetting,
-            int $min, ?int $max = null) {
+    public function __construct(
+        string $name,
+        string $visiblename,
+        string $description,
+        int $defaultsetting,
+        int $min,
+        ?int $max = null
+    ) {
         $this->min = $min;
         $this->max = $max;
         parent::__construct($name, $visiblename, $description, $defaultsetting, PARAM_INT);

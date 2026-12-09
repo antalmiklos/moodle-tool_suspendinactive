@@ -1,14 +1,21 @@
 # Suspend inactive users (tool_suspendinactive)
 
+[![Moodle Plugin CI](https://github.com/antalmiklos/moodle-tool_suspendinactive/actions/workflows/ci.yml/badge.svg)](https://github.com/antalmiklos/moodle-tool_suspendinactive/actions/workflows/ci.yml)
+
 Moodle admin tool that suspends accounts nobody has used for a set number of days. A scheduled task runs once a day. Suspended users keep all their data and an administrator can reactivate them at any time.
 
-- Requires Moodle 5.0 or later (PHP 8.2+)
+- Requires Moodle 5.0 or later (PHP 8.2+). CI covers Moodle 5.0 to 5.3 on PostgreSQL and MariaDB.
 - Maturity: alpha (0.1)
 - Ships disabled, with dry run switched on
 
 ## Installation
 
-1. Copy the plugin to `admin/tool/suspendinactive` in your Moodle directory.
+1. Copy the plugin to `admin/tool/suspendinactive` in your Moodle code directory (`public/admin/tool/suspendinactive` on Moodle 5.1 and later), or clone it there:
+
+   ```bash
+   git clone https://github.com/antalmiklos/moodle-tool_suspendinactive.git admin/tool/suspendinactive
+   ```
+
 2. Run the upgrade, either from Site administration > Notifications or on the command line:
 
    ```bash
@@ -87,8 +94,16 @@ From the Moodle root, with PHPUnit initialised:
 vendor/bin/phpunit admin/tool/suspendinactive/tests/suspender_test.php
 ```
 
-The suite has been run on MySQL only.
+GitHub Actions runs the same suite with [moodle-plugin-ci](https://github.com/moodlehq/moodle-plugin-ci), together with the Moodle code checker, PHPDoc checker and plugin validation.
+
+## Contributing
+
+Bug reports and pull requests are welcome on [GitHub](https://github.com/antalmiklos/moodle-tool_suspendinactive/issues). Please follow the [Moodle coding style](https://moodledev.io/general/development/policies/codingstyle) and add or update PHPUnit tests for behaviour changes. Changes are listed in [CHANGES.md](CHANGES.md).
+
+Please report security problems privately through [GitHub security advisories](https://github.com/antalmiklos/moodle-tool_suspendinactive/security/advisories/new) instead of a public issue.
 
 ## License
 
-GNU GPL v3 or later. See <https://www.gnu.org/copyleft/gpl.html>.
+Copyright 2026 Miklós Antal
+
+This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version. See [LICENSE](LICENSE).
