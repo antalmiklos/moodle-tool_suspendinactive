@@ -10,6 +10,8 @@ Moodle admin tool that suspends accounts nobody has used for a set number of day
 
 ## Installation
 
+The easiest way is the zip from the [latest release](https://github.com/antalmiklos/moodle-tool_suspendinactive/releases/latest): upload it under Site administration > Plugins > Install plugins and follow the prompts. To install by hand instead:
+
 1. Copy the plugin to `admin/tool/suspendinactive` in your Moodle code directory (`public/admin/tool/suspendinactive` on Moodle 5.1 and later), or clone it there:
 
    ```bash
@@ -99,6 +101,8 @@ GitHub Actions runs the same suite with [moodle-plugin-ci](https://github.com/mo
 ## Contributing
 
 Bug reports and pull requests are welcome on [GitHub](https://github.com/antalmiklos/moodle-tool_suspendinactive/issues). Please follow the [Moodle coding style](https://moodledev.io/general/development/policies/codingstyle) and add or update PHPUnit tests for behaviour changes. Changes are listed in [CHANGES.md](CHANGES.md).
+
+### Security
 
 Please report security problems privately through [GitHub security advisories](https://github.com/antalmiklos/moodle-tool_suspendinactive/security/advisories/new) instead of a public issue.
 

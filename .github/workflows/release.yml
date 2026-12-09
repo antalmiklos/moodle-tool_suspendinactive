@@ -1,0 +1,93 @@
+name: Release
+
+# Runs after CI finishes on main, so only tested code is released. A merge to main
+# pushes to main, which triggers CI, which triggers this workflow.
+on:
+  workflow_run:
+    workflows: ['Moodle Plugin CI']
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push'
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Check out the tested commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+
+      - name: Read plugin version
+        id: meta
+        run: |
+          release=$(sed -n "s/^\$plugin->release *= *'\([^']*\)'.*/\1/p" version.php)
+          version=$(sed -n "s/^\$plugin->version *= *\([0-9]*\).*/\1/p" version.php)
+          if [ -z "$release" ] || [ -z "$version" ]; then
+            echo "::error::Could not read \$plugin->release or \$plugin->version from version.php"
+            exit 1
+          fi
+          echo "release=$release" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "tag=v$release" >> "$GITHUB_OUTPUT"
+
+      - name: Skip if this release already exists
+        id: check
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          if git ls-remote --exit-code --tags origin "refs/tags/$TAG" >/dev/null; then
+            echo "::notice::Tag $TAG already exists. Bump \$plugin->release in version.php to publish a new release."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build plugin zip
+        if: steps.check.outputs.exists == 'false'
+        env:
+          RELEASE: ${{ steps.meta.outputs.release }}
+        run: |
+          # Moodle expects the zip to contain one folder named after the plugin.
+          # git archive honours export-ignore in .gitattributes.
+          git archive --format=zip --prefix=suspendinactive/ \
+            -o "tool_suspendinactive-v$RELEASE.zip" HEAD
+          unzip -l "tool_suspendinactive-v$RELEASE.zip"
+
+      - name: Extract release notes
+        if: steps.check.outputs.exists == 'false'
+        env:
+          RELEASE: ${{ steps.meta.outputs.release }}
+          VERSION: ${{ steps.meta.outputs.version }}
+        run: |
+          awk -v rel="$RELEASE" '
+            index($0, "## " rel " ") == 1 { found = 1; next }
+            found && /^## / { exit }
+            found { print }
+          ' CHANGES.md > notes.md
+          printf '\nPlugin version %s. Requires Moodle 5.0 or later.\n' "$VERSION" >> notes.md
+          cat notes.md
+
+      - name: Create GitHub release
+        if: steps.check.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.meta.outputs.tag }}
+          RELEASE: ${{ steps.meta.outputs.release }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          gh release create "$TAG" "tool_suspendinactive-v$RELEASE.zip" \
+            --target "$SHA" \
+            --title "$RELEASE" \
+            --notes-file notes.md
